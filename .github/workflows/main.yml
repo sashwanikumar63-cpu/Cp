@@ -1,0 +1,36 @@
+name: Build Shri Ram Public School v5 APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unzip v5 project and add google-services.json
+        run: |
+          ZIP_FILE=$(ls SchoolManagerAndroid_v5*.zip | head -n 1)
+          JSON_FILE=$(ls google-services*.json | head -n 1)
+          rm -rf SchoolManagerAndroid_v5
+          unzip -o "$ZIP_FILE"
+          cp "$JSON_FILE" SchoolManagerAndroid_v5/app/google-services.json
+
+      - name: Build Debug APK
+        working-directory: SchoolManagerAndroid_v5
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShriRamPublicSchool-v5-APK
+          path: SchoolManagerAndroid_v5/app/build/outputs/apk/debug/app-debug.apk
+          
